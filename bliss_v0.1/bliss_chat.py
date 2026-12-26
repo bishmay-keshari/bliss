@@ -1,28 +1,33 @@
 import torch
 from safetensors.torch import load_model
 
+from config import config
 from GPT import GPT_Transformer
 from tokenizers import Tokenizer
 
-tokenizer = Tokenizer.from_file("bliss/bliss_v0.1/data/blissv0.1_tokenizer.json")
-block_size = 512
-vocab_size = tokenizer.get_vocab_size(with_added_tokens=True)
+# CONFIGURATION
+model_config = config["model"]
+path_config = config["path"]
+chat_config = config["chat"]
 
-model = GPT_Transformer(vocab_size=vocab_size, n_heads=4, embed_dim=256, ffn_dim=1024, max_seq_ln=block_size, n_layers=6, dropout=0.10)
-load_model(model, "bliss/bliss_v0.1/data/bliss_v0.1_sft_parameters.safetensors")
+tokenizer = Tokenizer.from_file(path_config["tk_path"])
+block_size = model_config["max_seq_len"]
+
+model = GPT_Transformer(vocab_size=model_config["vocab_size"], n_heads=model_config["n_heads"], embed_dim=model_config["embed_dim"], ffn_dim=model_config["ffn_dim"], max_seq_ln=model_config["max_seq_len"], n_layers=model_config["n_layers"], dropout=model_config["dropout"])
+load_model(model, path_config["sft_parameters"])
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 model.to(device)
 model.eval()
 
-def generate(prompt, max_new_token=100, temp=0.6, top_k=20):
+def generate(prompt, max_new_tokens=chat_config["max_new_tokens"], temp=chat_config["temp"], top_k=chat_config["top_k"]):
     encoded = tokenizer.encode(prompt)
     prompt_ids = encoded.ids if hasattr(encoded, "ids") else encoded
     input_ids = torch.tensor([prompt_ids], dtype=torch.long, device=device)
     prompt_len = input_ids.shape[1]
 
     with torch.inference_mode():
-        for _ in range(max_new_token):
+        for _ in range(max_new_tokens):
             context = input_ids[:, -block_size:]
             logits = model(context)[:, -1, :]
 
@@ -59,7 +64,7 @@ while True:
     if not creator_input:
         continue
 
-    prompt =history + f"Creator: {creator_input}\nBliss: "
+    prompt = history + f"Creator: {creator_input}\nBliss: "
     response = generate(prompt)
     history = prompt + response + "[EOS]"
     print(f"\nBliss: {response}\n")

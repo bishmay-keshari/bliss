@@ -3,17 +3,16 @@ from torch.utils.data import Dataset
 from pathlib import Path
 import csv
 import json
-import random
 
-class PersonaChat(Dataset):
+class PT(Dataset):
 
-    def __init__(self, data_filepath, tokenizer, block_size, eos_token="[EOS]", pad_token="[PAD]"):
+    def __init__(self, pt_datapath, tokenizer, block_size, eos_token="[EOS]"):
         self.block_size = block_size
         eos_id = tokenizer.token_to_id(eos_token)
         all_tokens = []
 
-        data_filepath = Path(data_filepath)
-        with open(data_filepath, "r", encoding="utf-8", newline="") as file:
+        pt_datapath = Path(pt_datapath)
+        with open(pt_datapath, "r", encoding="utf-8", newline="") as file:
             for row in csv.DictReader(file):
                 creator_persona = (row.get("creator personas") or "").strip()
                 bliss_persona = (row.get("bliss personas") or "").strip()
@@ -51,20 +50,20 @@ class PersonaChat(Dataset):
         return input_ids, target_ids
 
     @staticmethod
-    def dataset(data_filepath, tokenizer, block_size, eos_token="[EOS]"):
+    def dataset(pt_datapath, tokenizer, block_size, eos_token="[EOS]"):
 
-        data_filepath = Path(data_filepath)
-        train_path = data_filepath / "Synthetic-Persona-Chat_train.csv"
-        valid_path = data_filepath / "Synthetic-Persona-Chat_valid.csv"
+        pt_datapath = Path(pt_datapath)
+        train_path = pt_datapath / "Synthetic-Persona-Chat_train.csv"
+        valid_path = pt_datapath / "Synthetic-Persona-Chat_valid.csv"
 
-        train_data = PersonaChat(train_path, tokenizer, block_size, eos_token)
-        valid_data = PersonaChat(valid_path, tokenizer, block_size, eos_token)
+        train_data = PT(train_path, tokenizer, block_size, eos_token)
+        valid_data = PT(valid_path, tokenizer, block_size, eos_token)
 
         return train_data, valid_data
 
 class SFT(Dataset):
-    def __init__(self, data_path, tokenizer, block_size, eos_token="[EOS]"):
-        with open(data_path, "r", encoding="utf-8") as file:
+    def __init__(self, sft_datapath, tokenizer, block_size, eos_token="[EOS]"):
+        with open(sft_datapath, "r", encoding="utf-8") as file:
             self.data = json.load(file)
 
         self.tokenizer = tokenizer
@@ -116,11 +115,11 @@ class SFT(Dataset):
         return input_ids, target_ids
 
     @staticmethod
-    def dataset(data_path, tokenizer, block_size, eos_token="[EOS]"):
+    def dataset(sft_datapath, tokenizer, block_size, eos_token="[EOS]"):
     
-        data_path = Path(data_path)
-        train_path = data_path / "bliss_train_1100.json"
-        val_path = data_path / "bliss_validation_100.json"
+        sft_datapath = Path(sft_datapath)
+        train_path = sft_datapath / "bliss_train_1100.json"
+        val_path = sft_datapath / "bliss_validation_100.json"
     
         train_data = SFT(train_path, tokenizer, block_size, eos_token)
         val_data = SFT(val_path, tokenizer, block_size, eos_token)

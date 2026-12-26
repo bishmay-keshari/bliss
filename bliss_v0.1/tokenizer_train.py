@@ -6,16 +6,20 @@ from tokenizers.trainers import BpeTrainer
 import csv
 import json
 from pathlib import Path
+from config import config
 
-tokenizer = Tokenizer(BPE(unk_token="[UNK]"))
+tokenizer_config = config["tokenizer"]
+path_config = config["path"]
+
+tokenizer = Tokenizer(BPE(unk_token=tokenizer_config["unk_token"]))
 tokenizer.pre_tokenizer = ByteLevel(add_prefix_space=False)
 tokenizer.decoder = BPEDecoder()
 
-trainer = BpeTrainer(vocab_size=4096, min_frequency=2, special_tokens=["[UNK]", "[BOS]", "[EOS]", "[PAD]", "[Bliss]", "[Creator]"])
+trainer = BpeTrainer(vocab_size=tokenizer_config["vocab_size"], min_frequency=tokenizer_config["min_frequency"], special_tokens=tokenizer_config["special_tokens"])
 
 def training_texts():
 
-    personachat_path = Path(r"bliss/bliss_v0.1/data/PersonaChat/Synthetic-Persona-Chat_train.csv")
+    personachat_path = Path(path_config["tk_pt_path"])
     with personachat_path.open("r", encoding="utf-8", newline="") as file:
         for row in csv.DictReader(file):
             for column in ("creator personas", "bliss personas", "Best Generated Conversation"):
@@ -23,7 +27,7 @@ def training_texts():
                 if content:
                     yield content
                     
-    bliss_path = Path(r"bliss/bliss_v0.1/data/bliss_dataset.json")
+    bliss_path = Path(path_config["tk_sft_path"])
     with bliss_path.open("r", encoding="utf-8") as file:
         dataset = json.load(file)
 
@@ -41,5 +45,5 @@ def training_texts():
 
 tokenizer.train_from_iterator(training_texts(), trainer=trainer)
 
-tokenizer.save(str("bliss/bliss_v0.1/data/blissv0.1_tokenizer.json"))
+tokenizer.save(path_config["tk_path"])
 print("Tokenizer Trained!!!")
