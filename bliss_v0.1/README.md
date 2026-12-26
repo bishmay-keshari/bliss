@@ -1,4 +1,4 @@
-# Bliss_V0.1
+# bliss_V0.1
 
 Bliss_V0.1 is a conversational language model built from scratch using PyTorch.
 It uses a decoder-only GPT-style Transformer and is trained with a two-stage
@@ -25,7 +25,7 @@ python3 -m pip install torch==2.16.0 tokenizers==0.23.3 safetensors==0.8.0 torch
 Navigate to the repository root before running the scripts:
 
 ```bash
-cd AI
+cd bliss
 ```
 
 The scripts use paths beginning with `bliss/bliss_v0.1`, so they should be
@@ -35,8 +35,7 @@ run from the repository root rather than from inside the project directory.
 
 ### 1. Train the Tokenizer
 
-The tokenizer is trained using the PersonaChat training CSV and the Bliss
-conversation dataset:
+Select your pre-training and-finetuning dataset and train the tokenizer using the following script.
 
 ```bash
 python3 bliss/bliss_v0.1/tokenizer_train.py
@@ -46,8 +45,7 @@ This creates `bliss/bliss_v0.1/data/blissv0.1_tokenizer.json`.
 
 ### 2. Pretrain the Model
 
-Pretraining uses the PersonaChat CSV files in
-`bliss/bliss_v0.1/data/PersonaChat`:
+Select the pre-training dataset amd prepare the datapipeline for it.
 
 ```bash
 python3 bliss/bliss_v0.1/bliss_v0.1_pretrain.py
@@ -59,10 +57,7 @@ The script trains for 3 epochs, saves the best checkpoint to
 
 ### 3. Fine-tune the Model
 
-Supervised fine-tuning uses the Bliss JSON datasets:
-
-- `bliss/bliss_v0.1/data/bliss_train_1100.json`
-- `bliss/bliss_v0.1/data/bliss_validation_100.json`
+Select the dataset you want to fine-tune and prepare the datapipeline accourding to it. 
 
 Run fine-tuning with:
 
@@ -98,14 +93,6 @@ The Transformer implementation is contained in `GPT.py` and includes:
 - Weight tying between the token embedding and language-model output head.
 - AdamW optimization with weight decay.
 
-The default chat model configuration uses:
-
-- 512 token context length.
-- 256 embedding dimensions.
-- 1024 feed-forward dimensions.
-- 4 attention heads.
-- 6 Transformer layers.
-
 ## Training and Evaluation
 
 `GPT_run.py` contains the shared training and evaluation classes:
@@ -129,21 +116,11 @@ Both training scripts use Perplexity as the training and validation metric.
   pretraining.
 - **SFT** — prepares creator and Bliss JSON conversations for supervised
   fine-tuning.
-- **MixedDataset** — combines SFT examples with replay examples.
+
+You can use your own data and write it's pipelines. My default config is small so I used PersonaChat.
 
 The existing dataset folders and model files should remain under
 `bliss/bliss_v0.1/data`.
-
-## Files
-
-- `GPT.py` — Transformer model implementation.
-- `GPT_run.py` — training and evaluation classes.
-- `datapipeline.py` — data loading and dataset preparation.
-- `utility.py` — early stopping and checkpoint utilities.
-- `tokenizer_train.py` — Byte-Pair Encoding tokenizer training.
-- `bliss_v0.1_pretrain.py` — PersonaChat pretraining.
-- `bliss_v0.1_sft.py` — supervised fine-tuning.
-- `bliss_chat.py` — interactive chat interface.
 
 ## message
 Thank you :D
