@@ -55,8 +55,8 @@ config = {
     "chat": {
         "device": "auto",
         "max_new_tokens": 100,
-        "temp": 0.8,
-        "top_k": 50,
+        "temp": 0.6,
+        "top_k": 20,
     },
 
     "path":{

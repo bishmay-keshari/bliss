@@ -67,5 +67,5 @@ train_history, val_history = trainer.train(train_data=train_dataset, epochs=epoc
 
 # SAVING
 checkpoint.restore(model)
-save_model(model, pt_config["pt_parameters"])
+save_model(model, path_config["pt_parameters"])
 print("TRAINING DONE!!!")

@@ -8,16 +8,18 @@ import json
 from pathlib import Path
 from config import config
 
-tokenizer_config = config["tokenizer"]
+# CONFIGURATION
+tk_config = config["tokenizer"]
 path_config = config["path"]
 
-tokenizer = Tokenizer(BPE(unk_token=tokenizer_config["unk_token"]))
+# TRAINING
+tokenizer = Tokenizer(BPE(unk_token=tk_config["unk_token"]))
 tokenizer.pre_tokenizer = ByteLevel(add_prefix_space=False)
 tokenizer.decoder = BPEDecoder()
 
-trainer = BpeTrainer(vocab_size=tokenizer_config["vocab_size"], min_frequency=tokenizer_config["min_frequency"], special_tokens=tokenizer_config["special_tokens"])
+trainer = BpeTrainer(vocab_size=tk_config["vocab_size"], min_frequency=tk_config["min_frequency"], special_tokens=tk_config["special_tokens"])
 
-def training_texts():
+def texts():
 
     personachat_path = Path(path_config["tk_pt_path"])
     with personachat_path.open("r", encoding="utf-8", newline="") as file:
@@ -43,7 +45,7 @@ def training_texts():
                 else:
                     yield content
 
-tokenizer.train_from_iterator(training_texts(), trainer=trainer)
+tokenizer.train_from_iterator(texts(), trainer=trainer)
 
 tokenizer.save(path_config["tk_path"])
 print("Tokenizer Trained!!!")
